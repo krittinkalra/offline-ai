@@ -142,7 +142,10 @@ else
 fi
 
 # Build with debug symbols for dSYM generation
-clang++ -shared -g -o "$FRAMEWORK_PATH/Versions/$VERSION/llama" \
+# One -arch per architecture, or clang links only the host one.
+ARCH_FLAGS=""
+for arch in ${MACOS_ARCHS//;/ }; do ARCH_FLAGS="$ARCH_FLAGS -arch $arch"; done
+clang++ -shared -g $ARCH_FLAGS -o "$FRAMEWORK_PATH/Versions/$VERSION/llama" \
     -Wl,-all_load $LIB_ARGS \
     -lc++ \
     $CURL_FLAG \
