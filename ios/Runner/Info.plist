@@ -24,14 +24,20 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_offlineai._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Offline AI does not use the camera. The file picker it uses to open model files includes a camera option, which the app never shows.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Offline AI finds your other devices on the same Wi-Fi and splits a model across them, so you can run models too big for one device.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Offline AI does not use your location. The file picker it uses to open model files includes this option, which the app never shows.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>This app needs access to save files to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -78,7 +84,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-    <key>ITSAppUsesNonExemptEncryption</key>
-    <false/>
-  </dict>
+</dict>
 </plist>

@@ -1,7 +1,7 @@
 name: llm_cpp_chat_app
 description: "A Flutter chat application with local LLM inference."
 publish_to: 'none'
-version: 1.2.0+18
+version: 1.2.0+19
 
 environment:
   sdk: ^3.7.2
