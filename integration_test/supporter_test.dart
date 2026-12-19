@@ -4,6 +4,7 @@
 // Saves Documents/shots/support_*.png (also the in-app purchase review
 // screenshots).
 // ignore_for_file: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -34,6 +35,12 @@ void main() {
     await prefs.setBool('onboarding_complete', true);
     // The app installs its own error screen; put the test's back afterwards.
     final errorBuilder = ErrorWidget.builder;
+    // iPhone 6.5" portrait (1242 x 2688), the size Apple's review screenshots use.
+    t.view.physicalSize = const Size(1242, 2688);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    // Show the iPhone wording ("app icons", not the Mac's "Dock icons").
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     app.main();
     await settle(t);
 
@@ -63,7 +70,7 @@ void main() {
     await settle(t);
     expect(find.text('\$1.99 / month'), findsOneWidget);
     expect(find.text('\$2.99'), findsOneWidget);
-    await shot(t, 'support_card');
+    await shot(t, 'support_card', pixelRatio: 1);
 
     // Not a Supporter yet: the icons are locked.
     await t.tap(find.text('Midnight'));
@@ -82,10 +89,11 @@ void main() {
     await t.tap(find.text('Midnight'));
     await settle(t);
     expect(icons.current, 'midnight');
-    await shot(t, 'support_supporter');
+    await shot(t, 'support_supporter', pixelRatio: 1);
 
     await icons.select(null);
     await prefs.remove('SUPPORTER_UNTIL');
     ErrorWidget.builder = errorBuilder;
+    debugDefaultTargetPlatformOverride = null;
   });
 }

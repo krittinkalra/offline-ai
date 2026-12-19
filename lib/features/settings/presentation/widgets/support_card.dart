@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection_container.dart';
@@ -211,7 +212,9 @@ class _IconPicker extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              Platform.isMacOS ? 'Supporter Dock icons' : 'Supporter app icons',
+              defaultTargetPlatform == TargetPlatform.macOS
+                  ? 'Supporter Dock icons'
+                  : 'Supporter app icons',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface,

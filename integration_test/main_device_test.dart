@@ -6,7 +6,6 @@
 //     [--dart-define=ADDRESS=<helper address>]
 // Pairs (after a wrong code), chats on two devices, then checks the chat
 // carries on alone when the helper stops sharing.
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

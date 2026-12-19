@@ -46,12 +46,12 @@ Future<void> openMultipleDevices(WidgetTester t) async {
 
 /// Saves the app's current frame to Documents/shots/<name>.png. (Works on a
 /// locked Mac, where a screen capture would be black.)
-Future<void> shot(WidgetTester t, String name) async {
+Future<void> shot(WidgetTester t, String name, {double pixelRatio = 2}) async {
   await t.pump();
   final view = t.binding.renderViews.first;
   final layer = view.debugLayer! as OffsetLayer;
   await t.runAsync(() async {
-    final image = await layer.toImage(view.paintBounds, pixelRatio: 2);
+    final image = await layer.toImage(view.paintBounds, pixelRatio: pixelRatio);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     final dir = await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/shots/$name.png');
