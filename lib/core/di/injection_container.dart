@@ -24,6 +24,7 @@ import '../../features/chat/domain/usecases/send_message.dart';
 import '../../features/chat/presentation/bloc/chat_bloc.dart';
 import '../../features/settings/data/datasources/settings_local_datasource.dart';
 import '../../features/settings/data/repositories/settings_repository_impl.dart';
+import '../../features/settings/data/services/app_icon_service.dart';
 import '../../features/settings/data/services/support_service.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
 import '../../features/settings/domain/usecases/get_model_name.dart';
@@ -119,6 +120,7 @@ Future<void> init() async {
   sl.registerLazySingleton(
     () => SupportService(sharedPreferences: sl())..initialize(),
   );
+  sl.registerLazySingleton(() => AppIconService()..load());
 
   //! Features - Model Picker
   // Bloc

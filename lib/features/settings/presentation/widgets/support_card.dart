@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection_container.dart';
+import '../../data/services/app_icon_service.dart';
 import '../../data/services/support_service.dart';
 import 'legal_dialog.dart';
 
@@ -134,6 +135,13 @@ class SupportCard extends StatelessWidget {
                     style: small.copyWith(fontSize: 12),
                   ),
                 ],
+                if (AppIconService.isSupported) ...[
+                  const SizedBox(height: 16),
+                  _IconPicker(
+                    isSupporter: support.isSupporter,
+                    colorScheme: colorScheme,
+                  ),
+                ],
                 if (support.message != null) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -166,6 +174,148 @@ class SupportCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The Supporter icons. Anyone can see them; Supporters can pick one.
+class _IconPicker extends StatelessWidget {
+  final bool isSupporter;
+  final ColorScheme colorScheme;
+
+  const _IconPicker({required this.isSupporter, required this.colorScheme});
+
+  Future<void> _select(BuildContext context, String? key) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!isSupporter) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Become a Supporter to use this icon.')),
+      );
+      return;
+    }
+    final ok = await sl<AppIconService>().select(key);
+    if (!ok) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not change the app icon.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = sl<AppIconService>();
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              Platform.isMacOS ? 'Supporter Dock icons' : 'Supporter app icons',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                for (final MapEntry(:key, :value)
+                    in AppIconService.icons.entries)
+                  _IconChoice(
+                    asset: 'assets/icon/alt/${key ?? 'classic'}.png',
+                    name: value,
+                    selected: service.current == key,
+                    locked: !isSupporter && key != null,
+                    colorScheme: colorScheme,
+                    onTap: () => _select(context, key),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _IconChoice extends StatelessWidget {
+  final String asset;
+  final String name;
+  final bool selected;
+  final bool locked;
+  final ColorScheme colorScheme;
+  final VoidCallback onTap;
+
+  const _IconChoice({
+    required this.asset,
+    required this.name,
+    required this.selected,
+    required this.locked,
+    required this.colorScheme,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: locked ? '$name icon, for Supporters' : '$name icon',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: Column(
+            children: [
+              Stack(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        width: 2,
+                        color:
+                            selected ? colorScheme.primary : Colors.transparent,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(11),
+                      child: Image.asset(asset, width: 52, height: 52),
+                    ),
+                  ),
+                  if (locked)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: CircleAvatar(
+                        radius: 10,
+                        backgroundColor: colorScheme.surface,
+                        child: Icon(
+                          Icons.lock_rounded,
+                          size: 12,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                name,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

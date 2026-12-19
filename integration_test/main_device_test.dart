@@ -7,10 +7,8 @@
 // Pairs (after a wrong code), chats on two devices, then checks the chat
 // carries on alone when the helper stops sharing.
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,7 +19,6 @@ import 'package:llm_cpp_chat_app/features/chat/presentation/bloc/chat_state.dart
 import 'package:llm_cpp_chat_app/features/chat/presentation/widgets/message_input_area.dart';
 import 'package:llm_cpp_chat_app/features/multi_device/data/helper_session.dart';
 import 'package:llm_cpp_chat_app/main.dart' as app;
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'steps.dart';
@@ -35,24 +32,6 @@ const address = String.fromEnvironment('ADDRESS');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-
-  // Saves the app's current frame to Documents/shots/<name>.png. (Works on a
-  // locked Mac, where a screen capture would be black.)
-  Future<void> shot(WidgetTester t, String name) async {
-    await t.pump();
-    final view = t.binding.renderViews.first;
-    final layer = view.debugLayer! as OffsetLayer;
-    await t.runAsync(() async {
-      final image = await layer.toImage(view.paintBounds, pixelRatio: 2);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/shots/$name.png');
-      await file.create(recursive: true);
-      await file.writeAsBytes(png!.buffer.asUint8List());
-      // ignore: avoid_print
-      print('SHOT:${file.path}');
-    });
-  }
 
   /// Sends [message] and returns the assistant's reply, read from the chat
   /// state once the send button is back.

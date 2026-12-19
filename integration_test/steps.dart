@@ -1,5 +1,10 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Pumps for a while without waiting for animations to end (the chat shows
 /// endless progress indicators while a model loads).
@@ -37,4 +42,22 @@ Future<void> openMultipleDevices(WidgetTester t) async {
   );
   await t.tap(tile);
   await settle(t);
+}
+
+/// Saves the app's current frame to Documents/shots/<name>.png. (Works on a
+/// locked Mac, where a screen capture would be black.)
+Future<void> shot(WidgetTester t, String name) async {
+  await t.pump();
+  final view = t.binding.renderViews.first;
+  final layer = view.debugLayer! as OffsetLayer;
+  await t.runAsync(() async {
+    final image = await layer.toImage(view.paintBounds, pixelRatio: 2);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File('${dir.path}/shots/$name.png');
+    await file.create(recursive: true);
+    await file.writeAsBytes(png!.buffer.asUint8List());
+    // ignore: avoid_print
+    print('SHOT:${file.path}');
+  });
 }
