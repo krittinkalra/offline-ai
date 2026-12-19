@@ -1,0 +1,19 @@
+// Application-level settings for the Runner target.
+//
+// This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the
+// future. If not, the values below would default to using the project name when this becomes a
+// 'flutter create' template.
+
+// The application's name. By default this is also the title of the Flutter window.
+// Using simpler name without spaces to avoid Metal shader compilation issues
+// The display name in Info.plist will show the full name with colon
+PRODUCT_NAME = OfflineAIPrivateLocalGPT
+
+// The application's bundle identifier
+PRODUCT_BUNDLE_IDENTIFIER = com.example.llmCppChatApp
+
+// The copyright displayed in application information
+PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.
+
+// Build universal macOS binaries (Apple Silicon + Intel) for App Store compatibility.
+EXCLUDED_ARCHS[sdk=macosx*] =
