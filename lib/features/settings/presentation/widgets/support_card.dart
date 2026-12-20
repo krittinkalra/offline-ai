@@ -197,7 +197,35 @@ class _IconPicker extends StatelessWidget {
       );
       return;
     }
-    final ok = await sl<AppIconService>().select(key);
+    final service = sl<AppIconService>();
+    if (key == service.current) return;
+    // Android closes the app when the launcher entry it was opened from is
+    // switched off, so say so first.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final change = await showDialog<bool>(
+        context: context,
+        builder:
+            (context) => AlertDialog(
+              title: const Text('Change the app icon?'),
+              content: const Text(
+                'Offline AI will close to apply the new icon. '
+                'You can open it again from your apps.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Change'),
+                ),
+              ],
+            ),
+      );
+      if (change != true) return;
+    }
+    final ok = await service.select(key);
     if (!ok) {
       messenger.showSnackBar(
         const SnackBar(content: Text('Could not change the app icon.')),
