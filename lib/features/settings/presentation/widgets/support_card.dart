@@ -9,7 +9,8 @@ import '../../data/services/support_service.dart';
 import 'legal_dialog.dart';
 
 /// "Support Offline AI": optional tips and the Supporter subscription.
-/// Hidden when the store has none of them.
+/// Hidden when the store has none of them, unless this is a Supporter
+/// (who can still change the app icon offline).
 class SupportCard extends StatelessWidget {
   final ColorScheme colorScheme;
 
@@ -21,7 +22,9 @@ class SupportCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: support,
       builder: (context, _) {
-        if (support.tips.isEmpty && support.plans.isEmpty) {
+        if (support.tips.isEmpty &&
+            support.plans.isEmpty &&
+            !support.isSupporter) {
           return const SizedBox.shrink();
         }
         final small = TextStyle(
