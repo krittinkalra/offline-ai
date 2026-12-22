@@ -25,7 +25,7 @@ dependencies:
   background_downloader: ^9.2.2
   # FFI for macOS/iOS llama.cpp integration (direct integration, no llm_runner needed)
   ffi: ^2.1.0
-  in_app_purchase: ^3.2.3
+  in_app_purchase: ^3.3.1
   url_launcher: ^6.3.2
   bonsoir: ^7.1.5
   crypto: ^3.0.8
