@@ -1,7 +1,8 @@
 // Captions raw Android screenshots for Google Play:
 //   swift tool/frame_screenshots.swift <raw dir> <out dir>
-// Raw shots are full-screen emulator captures (1080x2400) named <key>.png;
-// the status bar is cropped off before framing.
+// Raw shots are full-screen emulator captures (1080x2400) named <key>.png.
+// The emulator's status bar icons are white on a light background, so it is
+// repainted with a clean dark one; that keeps the space above the app bar.
 import AppKit
 
 let raw = CommandLine.arguments[1], out = CommandLine.arguments[2]
@@ -13,7 +14,7 @@ let shots: [(String, String, String)] = [
   ("cloud", "Cloud models, if you want them", "Use your own key for OpenAI, Anthropic and more"),
   ("free", "Free and open source", "No ads, no account, every feature free"),
 ]
-let statusBar = 96  // pixels cropped from the top of each raw shot
+let statusBar = 96  // height of the status bar in each raw shot
 
 func canvas(_ w: Int, _ h: Int, _ path: String, _ draw: (CGContext) -> Void) {
   let sp = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -46,8 +47,35 @@ func centred(_ t: NSAttributedString, _ w: Double, _ y: Double) {
          options: [.usesLineFragmentOrigin])
 }
 func image(_ path: String) -> CGImage {
-  let img = NSBitmapImageRep(data: try! Data(contentsOf: URL(fileURLWithPath: path)))!.cgImage!
-  return img.cropping(to: CGRect(x: 0, y: statusBar, width: img.width, height: img.height - statusBar))!
+  let rep = NSBitmapImageRep(data: try! Data(contentsOf: URL(fileURLWithPath: path)))!
+  let img = rep.cgImage!, w = img.width, h = img.height
+  // The app's background, just below the status bar.
+  let bg = rep.colorAt(x: w / 2, y: statusBar + 8)!.usingColorSpace(.sRGB)!
+  let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                    space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+  c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+  let top = Double(h - statusBar), mid = top + Double(statusBar) / 2
+  c.setFillColor(bg.cgColor)
+  c.fill(CGRect(x: 0, y: top, width: Double(w), height: Double(statusBar)))
+  let ink = CGColor(srgbRed: 0.11, green: 0.11, blue: 0.13, alpha: 1)
+  NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: false)
+  let time = text("9:41", 38, .semibold, NSColor(cgColor: ink)!)
+  time.draw(at: NSPoint(x: 64, y: mid - time.size().height / 2))
+  // Signal bars and a battery on the right.
+  c.setFillColor(ink)
+  for i in 0..<4 {
+    let bh = 10.0 + Double(i) * 7
+    c.fill(CGRect(x: Double(w) - 178 + Double(i) * 11, y: mid - 15, width: 7, height: bh))
+  }
+  let bx = Double(w) - 116, by = mid - 13
+  c.setStrokeColor(ink)
+  c.setLineWidth(3)
+  c.addPath(CGPath(roundedRect: CGRect(x: bx, y: by, width: 46, height: 26), cornerWidth: 6, cornerHeight: 6, transform: nil))
+  c.strokePath()
+  c.fill(CGRect(x: bx + 5, y: by + 5, width: 36, height: 16))
+  c.fill(CGRect(x: bx + 48, y: by + 8, width: 4, height: 10))
+  return c.makeImage()!
 }
 
 let (W, H) = (1080, 1920)
