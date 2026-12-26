@@ -116,3 +116,6 @@ bindings in step with the pinned llama.cpp release.
 
 [MIT](LICENSE). llama.cpp is also MIT licensed. Models you download have their
 own licences; check each model's page on Hugging Face.
+
+Using the app from the App Store or Google Play is covered by the
+[Terms of Service](TERMS.md).
