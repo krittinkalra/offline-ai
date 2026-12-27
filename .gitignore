@@ -54,3 +54,6 @@ app.*.map.json
 
 # Test models for local runs (large; downloaded, not committed)
 /test_models/
+
+# Windows build zip (scripts/build_windows.ps1)
+/OfflineAI-*-windows-x64.zip

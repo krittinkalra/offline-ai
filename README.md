@@ -52,7 +52,8 @@ you trust. Sharing stops when you turn it off or close the app.
 ## Building
 
 You need a recent stable Flutter (the app is built with 3.50), CMake, and for each platform its usual
-toolchain (Xcode for iOS and macOS, the Android SDK and NDK for Android).
+toolchain (Xcode for iOS and macOS, the Android SDK and NDK for Android, Visual
+Studio for Windows).
 
 The app talks to llama.cpp through FFI. `lib/features/chat/data/services/llama_ffi_bindings.dart`
 mirrors the `llama.h` of release **b7358**, so build that release, not a newer one.
@@ -73,6 +74,17 @@ flutter run -d <your iPhone>
 git clone --branch b7358 --depth 1 https://github.com/ggml-org/llama.cpp.git
 flutter run -d <your Android device>
 ```
+
+On Windows you need Git, Flutter and Visual Studio 2022 with "Desktop
+development with C++". CMake builds llama.cpp (CPU, RPC) with the app and puts
+`llama.dll` and the ggml DLLs next to `OfflineAI.exe`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
+```
+
+It leaves the app in `build\windows\x64\runner\Release` and a zip of it in the
+repo folder. Tips and Supporter are hidden on Windows, which has no store yet.
 
 Release builds for the stores are signed with the publisher's own keys, which
 are not in this repository. Android release builds made from a clone are
