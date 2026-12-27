@@ -12,6 +12,7 @@ import 'core/theme/app_theme.dart';
 import 'features/chat/presentation/bloc/chat_bloc.dart';
 import 'features/model_picker/presentation/bloc/model_picker_bloc.dart';
 import 'features/model_picker/presentation/bloc/model_picker_event.dart';
+import 'features/multi_device/data/share_service.dart';
 import 'features/settings/data/services/support_service.dart';
 import 'features/settings/presentation/bloc/settings_bloc.dart';
 import 'features/onboarding/presentation/pages/onboarding_page.dart';
@@ -91,6 +92,7 @@ void main() async {
     debugPrint('Stack trace: $stackTrace');
   }
 
+  await ShareService.loadDeviceName();
   runApp(const MainApp());
 }
 

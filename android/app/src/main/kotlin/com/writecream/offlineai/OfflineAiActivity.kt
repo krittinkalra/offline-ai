@@ -2,7 +2,9 @@ package com.writecream.offlineai
 
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -42,6 +44,22 @@ class OfflineAiActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // The device's name for Multiple devices; Dart's hostname is just
+        // "localhost" on Android.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "offline_ai/device")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "name") result.success(deviceName()) else result.notImplemented()
+            }
+    }
+
+    // The name set in Settings > About phone, else the maker and model.
+    private fun deviceName(): String {
+        Settings.Global.getString(contentResolver, "device_name")
+            ?.takeIf { it.isNotBlank() }
+            ?.let { return it }
+        val maker = Build.MANUFACTURER.replaceFirstChar(Char::uppercase)
+        return if (Build.MODEL.startsWith(maker, ignoreCase = true)) Build.MODEL
+        else "$maker ${Build.MODEL}"
     }
 
     private fun alias(icon: String?) = ComponentName(

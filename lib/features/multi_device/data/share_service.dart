@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:bonsoir/bonsoir.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'ggml_backends.dart';
@@ -35,8 +37,26 @@ class ShareService extends ChangeNotifier {
   /// Address of the main device using this one, if any.
   String? connectedTo;
 
-  static String get deviceName =>
+  static String deviceName =
       Platform.localHostname.replaceAll(RegExp(r'\.local$'), '');
+
+  /// Identifies this app run in its broadcast, so discovery on the same
+  /// device can skip it. Bonjour may rename the service, so names won't do.
+  static final instanceId =
+      List.generate(8, (_) => Random.secure().nextInt(16).toRadixString(16)).join();
+
+  /// On Android the hostname is "localhost", so ask the platform for the
+  /// device's name. Call once at startup.
+  static Future<void> loadDeviceName() async {
+    if (!Platform.isAndroid) return;
+    try {
+      final name = await const MethodChannel('offline_ai/device')
+          .invokeMethod<String>('name');
+      if (name != null && name.isNotEmpty) deviceName = name;
+    } catch (e) {
+      debugPrint('Could not read the device name: $e');
+    }
+  }
 
   Future<void> start() async {
     if (isSharing || starting) return;
@@ -95,7 +115,11 @@ class ShareService extends ChangeNotifier {
           name: deviceName,
           type: Pairing.serviceType,
           port: port,
-          attributes: {'v': '1', 'ram': '${memory.total >> 20}'},
+          attributes: {
+            'v': '1',
+            'ram': '${memory.total >> 20}',
+            'id': instanceId,
+          },
         ),
       );
       debugPrint('Bonjour: initializing');

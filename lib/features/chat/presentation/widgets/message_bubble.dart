@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:llm_cpp_chat_app/core/widgets/linear_typing_indicator.dart';
+import 'package:llm_cpp_chat_app/core/widgets/markdown_text.dart';
 
 import '../../domain/entities/message.dart';
 
@@ -53,6 +54,12 @@ class _MessageBubbleState extends State<MessageBubble>
         isUserMessage
             ? colorScheme.onPrimaryContainer
             : colorScheme.onSurfaceVariant;
+    final textStyle = TextStyle(
+      color: messageTextColor,
+      fontSize: 16,
+      height: 1.5,
+      letterSpacing: 0.1,
+    );
 
     // Enhance the message bubble with a subtle gradient
     final gradientColors =
@@ -120,15 +127,11 @@ class _MessageBubbleState extends State<MessageBubble>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SelectableText(
-                      widget.message.content,
-                      style: TextStyle(
-                        color: messageTextColor,
-                        fontSize: 16,
-                        height: 1.5,
-                        letterSpacing: 0.1,
-                      ),
-                    ),
+                    // Replies are Markdown; the user's own text is shown as typed.
+                    if (isUserMessage)
+                      SelectableText(widget.message.content, style: textStyle)
+                    else
+                      MarkdownText(widget.message.content, style: textStyle),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisSize: MainAxisSize.min,

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../chat/data/services/llama_engine.dart' show DeviceShare;
 import 'pairing.dart';
+import 'share_service.dart';
 
 /// A device offering to help, found on the network or typed in.
 class HelperDevice {
@@ -59,6 +60,8 @@ class HelperSession extends ChangeNotifier {
             event.service.resolve(discovery.serviceResolver);
           case BonsoirDiscoveryServiceResolvedEvent():
             final s = event.service;
+            // This device's own broadcast, when it is sharing too.
+            if (s.attributes['id'] == ShareService.instanceId) return;
             final host =
                 s.hostAddresses
                     .where(
