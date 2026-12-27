@@ -40,8 +40,16 @@ class _ModelPickerPageState extends State<ModelPickerPage> {
             context.read<ChatBloc>().add(
               InitializeModelEvent(modelPath: state.modelPath!),
             );
-            // Navigate to chat page when model is successfully selected
-            Navigator.of(context).pop();
+            // Back to the chat page. After onboarding this page is the only
+            // route, and popping it left a blank screen.
+            final navigator = Navigator.of(context);
+            if (navigator.canPop()) {
+              navigator.pop();
+            } else {
+              navigator.pushReplacement(
+                MaterialPageRoute(builder: (_) => const ChatPage()),
+              );
+            }
           }
         },
         builder: (context, state) {
