@@ -10,42 +10,57 @@ typedef GgmlDevice = Pointer<Void>;
 /// ggml's device and RPC functions, from the bundled llama.cpp library.
 /// Usable from any isolate.
 class GgmlBackends {
-  GgmlBackends() : _lib = LlamaFFI.library;
+  GgmlBackends() {
+    final llama = LlamaFFI.library;
+    if (Platform.isWindows) {
+      // A Windows DLL only exports its own functions, and ggml is split
+      // into several DLLs next to llama.dll.
+      final dir = File(Platform.resolvedExecutable).parent.path;
+      _base = DynamicLibrary.open('$dir\\ggml-base.dll');
+      _ggml = DynamicLibrary.open('$dir\\ggml.dll');
+      _rpc = DynamicLibrary.open('$dir\\ggml-rpc.dll');
+    } else {
+      // Elsewhere the llama library finds them through its dependencies.
+      _base = _ggml = _rpc = llama;
+    }
+  }
 
-  final DynamicLibrary _lib;
+  late final DynamicLibrary _base;
+  late final DynamicLibrary _ggml;
+  late final DynamicLibrary _rpc;
 
-  late final _devCount = _lib.lookupFunction<Size Function(), int Function()>(
+  late final _devCount = _ggml.lookupFunction<Size Function(), int Function()>(
     'ggml_backend_dev_count',
   );
-  late final _devGet = _lib
+  late final _devGet = _ggml
       .lookupFunction<GgmlDevice Function(Size), GgmlDevice Function(int)>(
         'ggml_backend_dev_get',
       );
-  late final _devType = _lib
+  late final _devType = _base
       .lookupFunction<Int32 Function(GgmlDevice), int Function(GgmlDevice)>(
         'ggml_backend_dev_type',
       );
-  late final _devMemory = _lib.lookupFunction<
+  late final _devMemory = _base.lookupFunction<
     Void Function(GgmlDevice, Pointer<Size>, Pointer<Size>),
     void Function(GgmlDevice, Pointer<Size>, Pointer<Size>)
   >('ggml_backend_dev_memory');
-  late final _devDescription = _lib.lookupFunction<
+  late final _devDescription = _base.lookupFunction<
     Pointer<Utf8> Function(GgmlDevice),
     Pointer<Utf8> Function(GgmlDevice)
   >('ggml_backend_dev_description');
-  late final _rpcAddServer = _lib.lookupFunction<
+  late final _rpcAddServer = _rpc.lookupFunction<
     Pointer<Void> Function(Pointer<Utf8>),
     Pointer<Void> Function(Pointer<Utf8>)
   >('ggml_backend_rpc_add_server');
-  late final _regDevCount = _lib.lookupFunction<
+  late final _regDevCount = _base.lookupFunction<
     Size Function(Pointer<Void>),
     int Function(Pointer<Void>)
   >('ggml_backend_reg_dev_count');
-  late final _regDevGet = _lib.lookupFunction<
+  late final _regDevGet = _base.lookupFunction<
     GgmlDevice Function(Pointer<Void>, Size),
     GgmlDevice Function(Pointer<Void>, int)
   >('ggml_backend_reg_dev_get');
-  late final _rpcStartServer = _lib.lookupFunction<
+  late final _rpcStartServer = _rpc.lookupFunction<
     Void Function(
       Pointer<Utf8>,
       Pointer<Utf8>,

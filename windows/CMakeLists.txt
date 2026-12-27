@@ -4,7 +4,7 @@ project(llm_cpp_chat_app LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "llm_cpp_chat_app")
+set(BINARY_NAME "OfflineAI")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -106,3 +106,30 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# llama.cpp, loaded through Dart FFI: llama.dll and the ggml DLLs it needs
+# are built here and installed next to the exe. Clone it to ../llama.cpp
+# first, at the tag in scripts/build_llama_framework.sh.
+set(LLAMA_CPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../llama.cpp")
+if(NOT EXISTS "${LLAMA_CPP_DIR}/CMakeLists.txt")
+  message(FATAL_ERROR "llama.cpp not found at ${LLAMA_CPP_DIR}")
+endif()
+set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+set(LLAMA_CURL OFF CACHE BOOL "" FORCE)
+set(GGML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+# Runs on any PC with AVX2 (2013 on), not just the build machine.
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+# Multi-device: lets this app serve, and use, other devices over ggml RPC.
+set(GGML_RPC ON CACHE BOOL "" FORCE)
+add_subdirectory("${LLAMA_CPP_DIR}" "${CMAKE_BINARY_DIR}/llama.cpp" EXCLUDE_FROM_ALL)
+add_dependencies(${BINARY_NAME} llama ggml-rpc)
+install(FILES
+  $<TARGET_FILE:llama> $<TARGET_FILE:ggml> $<TARGET_FILE:ggml-base>
+  $<TARGET_FILE:ggml-cpu> $<TARGET_FILE:ggml-rpc>
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)

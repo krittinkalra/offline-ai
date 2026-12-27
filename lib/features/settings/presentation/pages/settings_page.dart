@@ -12,6 +12,7 @@ import '../widgets/local_model_settings_card.dart';
 import '../widgets/model_settings_card.dart';
 import '../widgets/model_type_selection_card.dart';
 import '../widgets/support_card.dart';
+import '../../data/services/support_service.dart';
 import '../../../multi_device/presentation/multi_device_page.dart';
 import '../widgets/legal_dialog.dart';
 import '../widgets/settings_error_display.dart';
@@ -152,9 +153,10 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
 
-          const SizedBox(height: 16),
-
-          SupportCard(colorScheme: colorScheme),
+          if (SupportService.isAvailable) ...[
+            const SizedBox(height: 16),
+            SupportCard(colorScheme: colorScheme),
+          ],
 
           const SizedBox(height: 8),
 

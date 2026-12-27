@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -12,7 +13,11 @@ class SupportService extends ChangeNotifier {
     required SharedPreferences sharedPreferences,
     InAppPurchase? inAppPurchase,
   }) : _prefs = sharedPreferences,
-       _inAppPurchase = inAppPurchase ?? InAppPurchase.instance;
+       _injectedStore = inAppPurchase;
+
+  /// Windows has no store yet, so tips and Supporter are hidden there.
+  static bool get isAvailable =>
+      !kIsWeb && (Platform.isIOS || Platform.isAndroid || Platform.isMacOS);
 
   static const tipProductIds = [
     'offline_ai_tip_small',
@@ -26,7 +31,10 @@ class SupportService extends ChangeNotifier {
   static const _supporterUntilKey = 'SUPPORTER_UNTIL';
 
   final SharedPreferences _prefs;
-  final InAppPurchase _inAppPurchase;
+  final InAppPurchase? _injectedStore;
+  // Created on first use: it throws on platforms without a store.
+  late final InAppPurchase _inAppPurchase =
+      _injectedStore ?? InAppPurchase.instance;
   StreamSubscription<List<PurchaseDetails>>? _subscription;
 
   List<ProductDetails> tips = const [];
@@ -45,7 +53,7 @@ class SupportService extends ChangeNotifier {
       plan.id == 'offline_ai_supporter_monthly';
 
   void initialize() {
-    if (_subscription != null) return;
+    if (_subscription != null || !isAvailable) return;
     _subscription = _inAppPurchase.purchaseStream.listen(
       _onPurchases,
       onError: (Object error) => _finish('The purchase failed: $error'),

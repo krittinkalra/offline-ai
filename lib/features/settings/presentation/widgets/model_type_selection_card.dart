@@ -63,6 +63,8 @@ class ModelTypeSelectionCard extends StatelessWidget {
                   ? '🚀 iOS: Native llama.cpp framework'
                   : Platform.isMacOS
                   ? '🍎 macOS: Native llama.cpp framework'
+                  : Platform.isWindows
+                  ? '🪟 Windows: Native llama.cpp library'
                   : '🤖 Android: Native llama.cpp library',
           icon: Icons.computer_rounded,
           value: ModelType.local,

@@ -148,7 +148,7 @@ final class LlamaContextParams extends Struct {
   external int kv_unified;
 }
 
-/// FFI bindings for llama.cpp on Apple platforms and Android
+/// FFI bindings for llama.cpp on Apple platforms, Android and Windows
 /// This allows direct integration with llama.cpp without external dependencies
 class LlamaFFI {
   static DynamicLibrary? _library;
@@ -333,9 +333,17 @@ class LlamaFFI {
         'Expected libllama.so to be packaged with the app.\n'
         'Ensure Android native build is configured and rebuild the app.',
       );
+    } else if (Platform.isWindows) {
+      // llama.dll and the ggml DLLs it needs are installed next to the exe
+      // by windows/CMakeLists.txt.
+      final exeDir = File(Platform.resolvedExecutable).parent.path;
+      _library = DynamicLibrary.open('$exeDir\\llama.dll');
+      _isInitialized = true;
+      _ensureBackendInitialized();
+      return _library!;
     } else {
       throw UnsupportedError(
-        'LlamaFFI is only available on macOS, iOS, and Android',
+        'LlamaFFI is only available on macOS, iOS, Android and Windows',
       );
     }
   }
