@@ -20,9 +20,19 @@ Run flutter build windows --release
 
 $version = (Select-String pubspec.yaml -Pattern '^version: ([^+\s]+)').Matches[0].Groups[1].Value
 $zip = "OfflineAI-$version-windows-x64.zip"
-# Not Compress-Archive: in Windows PowerShell 5.1 it writes backslashes into
-# the paths, which unzip tools outside Windows get wrong.
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+# Entries are added one by one with "/" in their paths: Windows PowerShell's
+# Compress-Archive and ZipFile.CreateFromDirectory both write "\", which
+# unzip tools outside Windows get wrong.
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$release = (Resolve-Path build\windows\x64\runner\Release).Path
 if (Test-Path $zip) { Remove-Item $zip }
-[IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path build\windows\x64\runner\Release).Path, "$PWD\$zip")
+$archive = [IO.Compression.ZipFile]::Open("$PWD\$zip", 'Create')
+try {
+    Get-ChildItem $release -Recurse -File | ForEach-Object {
+        $name = $_.FullName.Substring($release.Length + 1).Replace('\', '/')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, $name, 'Optimal')
+    }
+} finally {
+    $archive.Dispose()
+}
 Write-Host "Built $zip"
