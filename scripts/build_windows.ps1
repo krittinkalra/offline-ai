@@ -20,5 +20,9 @@ Run flutter build windows --release
 
 $version = (Select-String pubspec.yaml -Pattern '^version: ([^+\s]+)').Matches[0].Groups[1].Value
 $zip = "OfflineAI-$version-windows-x64.zip"
-Compress-Archive -Force -Path build\windows\x64\runner\Release\* -DestinationPath $zip
+# Not Compress-Archive: in Windows PowerShell 5.1 it writes backslashes into
+# the paths, which unzip tools outside Windows get wrong.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+if (Test-Path $zip) { Remove-Item $zip }
+[IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path build\windows\x64\runner\Release).Path, "$PWD\$zip")
 Write-Host "Built $zip"
