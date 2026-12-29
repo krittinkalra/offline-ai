@@ -75,9 +75,11 @@ git clone --branch b7358 --depth 1 https://github.com/ggml-org/llama.cpp.git
 flutter run -d <your Android device>
 ```
 
-On Windows you need Git, Flutter and Visual Studio 2022 with "Desktop
-development with C++". CMake builds llama.cpp (CPU, RPC) with the app and puts
-`llama.dll` and the ggml DLLs next to `OfflineAI.exe`:
+On Windows you need Git, Flutter, Visual Studio 2022 with "Desktop
+development with C++", and Developer Mode on (Settings > System > For
+developers), which Flutter needs to link its plugins. CMake builds llama.cpp (CPU, RPC) with the app and puts
+`llama.dll`, the ggml DLLs and Microsoft's C++ runtime DLLs next to
+`OfflineAI.exe`, so it runs without the Visual C++ Redistributable:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1

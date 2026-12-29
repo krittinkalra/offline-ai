@@ -133,3 +133,10 @@ install(FILES
   $<TARGET_FILE:llama> $<TARGET_FILE:ggml> $<TARGET_FILE:ggml-base>
   $<TARGET_FILE:ggml-cpu> $<TARGET_FILE:ggml-rpc>
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)
+
+# Microsoft's C++ runtime, and the OpenMP one ggml uses for threads, so the
+# app also starts on PCs without the Visual C++ Redistributable.
+set(CMAKE_INSTALL_OPENMP_LIBRARIES ON)
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${INSTALL_BUNDLE_LIB_DIR}")
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_COMPONENT Runtime)
+include(InstallRequiredSystemLibraries)
