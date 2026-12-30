@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_constants.dart';
 
 class MessageInputArea extends StatelessWidget {
   final TextEditingController messageController;
@@ -44,85 +45,97 @@ class MessageInputArea extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxHeight: 120, // Limit max height to prevent extreme expansion
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceVariant.withOpacity(0.5),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: colorScheme.outline.withOpacity(0.2),
-                    width: 1,
-                  ),
-                ),
-                child: TextField(
-                  enabled: isChatFinished && !isLoading,
-                  controller: messageController,
-                  focusNode: focusNode,
-                  maxLines: 5,
-                  minLines: 1,
-                  textCapitalization: TextCapitalization.sentences,
-                  keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.newline,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: colorScheme.onSurface,
-                    height: 1.3,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Type a message...',
-                    hintStyle: TextStyle(
-                      color: colorScheme.onSurfaceVariant.withOpacity(0.7),
-                    ),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                  ),
-                  onSubmitted: (value) {
-                    if (value.trim().isNotEmpty &&
-                        !isLoading &&
-                        isChatFinished) {
-                      onSendMessage();
-                    }
-                  },
-                ),
-              ),
-            ),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppConstants.chatMaxWidth,
           ),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 46,
-            height: 46,
-            child: Material(
-              color:
-                  (!isChatFinished || isLoading)
-                      ? colorScheme.surfaceVariant
-                      : colorScheme.primary,
-              borderRadius: BorderRadius.circular(23),
-              elevation: 0,
-              child: InkWell(
-                onTap: (!isChatFinished || isLoading) ? null : onSendMessage,
-                borderRadius: BorderRadius.circular(23),
-                child: Icon(
-                  (!isChatFinished || isLoading) ? Icons.hourglass_empty : Icons.send_rounded,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxHeight:
+                        120, // Limit max height to prevent extreme expansion
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceVariant.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: colorScheme.outline.withOpacity(0.2),
+                        width: 1,
+                      ),
+                    ),
+                    child: TextField(
+                      enabled: isChatFinished && !isLoading,
+                      controller: messageController,
+                      focusNode: focusNode,
+                      maxLines: 5,
+                      minLines: 1,
+                      textCapitalization: TextCapitalization.sentences,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: colorScheme.onSurface,
+                        height: 1.3,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Type a message...',
+                        hintStyle: TextStyle(
+                          color: colorScheme.onSurfaceVariant.withOpacity(0.7),
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                      ),
+                      onSubmitted: (value) {
+                        if (value.trim().isNotEmpty &&
+                            !isLoading &&
+                            isChatFinished) {
+                          onSendMessage();
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 46,
+                height: 46,
+                child: Material(
                   color:
                       (!isChatFinished || isLoading)
-                          ? colorScheme.onSurfaceVariant
-                          : colorScheme.onPrimary,
-                  size: 20,
+                          ? colorScheme.surfaceVariant
+                          : colorScheme.primary,
+                  borderRadius: BorderRadius.circular(23),
+                  elevation: 0,
+                  child: InkWell(
+                    onTap:
+                        (!isChatFinished || isLoading) ? null : onSendMessage,
+                    borderRadius: BorderRadius.circular(23),
+                    child: Icon(
+                      (!isChatFinished || isLoading)
+                          ? Icons.hourglass_empty
+                          : Icons.send_rounded,
+                      color:
+                          (!isChatFinished || isLoading)
+                              ? colorScheme.onSurfaceVariant
+                              : colorScheme.onPrimary,
+                      size: 20,
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

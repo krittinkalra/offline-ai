@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../domain/entities/message.dart';
 import 'message_bubble.dart';
 
@@ -50,9 +51,10 @@ class ChatListView extends StatelessWidget {
         padding: const EdgeInsets.only(top: 16, bottom: 20),
         itemCount: messages.length + (currentResponse.isNotEmpty ? 1 : 0),
         itemBuilder: (context, index) {
-          // Show the current streaming response
+          final Widget bubble;
           if (index == messages.length && currentResponse.isNotEmpty) {
-            return MessageBubble(
+            // Show the current streaming response
+            bubble = MessageBubble(
               message: Message(
                 content: currentResponse,
                 role: MessageRole.assistant,
@@ -60,13 +62,20 @@ class ChatListView extends StatelessWidget {
               ),
               isTyping: !isChatFinished,
             );
+          } else if (index < messages.length) {
+            // Show existing messages
+            bubble = MessageBubble(message: messages[index]);
+          } else {
+            return const SizedBox.shrink(); // Should not happen
           }
-
-          // Show existing messages
-          if (index < messages.length) {
-            return MessageBubble(message: messages[index]);
-          }
-          return const SizedBox.shrink(); // Should not happen
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppConstants.chatMaxWidth,
+              ),
+              child: bubble,
+            ),
+          );
         },
       );
     }

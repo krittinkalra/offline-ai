@@ -1,4 +1,8 @@
 class AppConstants {
+  /// Widest the conversation gets, so lines stay readable in a large
+  /// desktop window.
+  static const double chatMaxWidth = 820;
+
   // App Info
   static const String appName = 'Offline AI : Private, Local GPT';
   static const String appVersion = '1.0.0';
