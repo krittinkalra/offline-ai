@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/constants/app_constants.dart';
 
 class MessageInputArea extends StatelessWidget {
@@ -20,6 +24,32 @@ class MessageInputArea extends StatelessWidget {
     required this.colorScheme,
     required this.isChatFinished,
   });
+
+  static bool get _isDesktop =>
+      !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+
+  /// On computers Enter sends and Shift+Enter starts a new line, as in other
+  /// chat apps. Phones keep the keyboard's return key for new lines.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final enter =
+        event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (!_isDesktop ||
+        !enter ||
+        event is KeyUpEvent ||
+        HardwareKeyboard.instance.isShiftPressed ||
+        // Enter also confirms text being composed in an input method.
+        messageController.value.composing.isValid) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent &&
+        messageController.text.trim().isNotEmpty &&
+        !isLoading &&
+        isChatFinished) {
+      onSendMessage();
+    }
+    return KeyEventResult.handled;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,38 +99,45 @@ class MessageInputArea extends StatelessWidget {
                         width: 1,
                       ),
                     ),
-                    child: TextField(
-                      enabled: isChatFinished && !isLoading,
-                      controller: messageController,
-                      focusNode: focusNode,
-                      maxLines: 5,
-                      minLines: 1,
-                      textCapitalization: TextCapitalization.sentences,
-                      keyboardType: TextInputType.multiline,
-                      textInputAction: TextInputAction.newline,
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: colorScheme.onSurface,
-                        height: 1.3,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Type a message...',
-                        hintStyle: TextStyle(
-                          color: colorScheme.onSurfaceVariant.withOpacity(0.7),
+                    child: Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      onKeyEvent: _onKey,
+                      child: TextField(
+                        enabled: isChatFinished && !isLoading,
+                        controller: messageController,
+                        focusNode: focusNode,
+                        maxLines: 5,
+                        minLines: 1,
+                        textCapitalization: TextCapitalization.sentences,
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.newline,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: colorScheme.onSurface,
+                          height: 1.3,
                         ),
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
+                        decoration: InputDecoration(
+                          hintText: 'Type a message...',
+                          hintStyle: TextStyle(
+                            color: colorScheme.onSurfaceVariant.withOpacity(
+                              0.7,
+                            ),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                         ),
+                        onSubmitted: (value) {
+                          if (value.trim().isNotEmpty &&
+                              !isLoading &&
+                              isChatFinished) {
+                            onSendMessage();
+                          }
+                        },
                       ),
-                      onSubmitted: (value) {
-                        if (value.trim().isNotEmpty &&
-                            !isLoading &&
-                            isChatFinished) {
-                          onSendMessage();
-                        }
-                      },
                     ),
                   ),
                 ),
