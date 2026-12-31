@@ -15,10 +15,15 @@ if (-not (Test-Path llama.cpp)) { Run git clone https://github.com/ggml-org/llam
 Run git -C llama.cpp fetch --tags --quiet
 Run git -C llama.cpp -c advice.detachedHead=false checkout --quiet "refs/tags/$tag"
 
-Run flutter pub get
-Run flutter build windows --release
+# Windows releases share Android's version numbers (pubspec.yaml has the
+# Apple ones).
+$gradle = Get-Content android\app\build.gradle.kts -Raw
+$version = [regex]::Match($gradle, 'versionName = "([^"]+)"').Groups[1].Value
+$build = [regex]::Match($gradle, 'versionCode = (\d+)').Groups[1].Value
 
-$version = (Select-String pubspec.yaml -Pattern '^version: ([^+\s]+)').Matches[0].Groups[1].Value
+Run flutter pub get
+Run flutter build windows --release --build-name "$version.0" --build-number $build
+
 $zip = "OfflineAI-$version-windows-x64.zip"
 # Entries are added one by one with "/" in their paths: Windows PowerShell's
 # Compress-Archive and ZipFile.CreateFromDirectory both write "\", which

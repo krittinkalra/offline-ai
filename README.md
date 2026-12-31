@@ -6,7 +6,24 @@ so your chats never leave it and the app works with no internet connection.
 
 Offline AI is free and open source. It's on the
 [App Store](https://apps.apple.com/app/id6748595214) and
-[Google Play](https://play.google.com/store/apps/details?id=com.writecream.offlineai).
+[Google Play](https://play.google.com/store/apps/details?id=com.writecream.offlineai),
+and from version 3.2 the Windows app is on
+[GitHub Releases](https://github.com/krittinkalra/offline-ai/releases).
+
+## Windows
+
+Download `OfflineAI-<version>-windows-x64.zip` from
+[Releases](https://github.com/krittinkalra/offline-ai/releases), unzip the
+whole folder and run `OfflineAI.exe`. Keep the DLLs and the `data` folder next
+to it. It needs 64-bit Windows 10 or 11 on a PC with AVX2 (most PCs from 2013
+on), and nothing else to install.
+
+The app isn't code-signed, so the first time you open it Windows may show
+"Windows protected your PC". Click **More info**, then **Run anyway**. If you
+would rather not, you can build it yourself from this repository (see
+[Building](#building)).
+
+Tips and the Supporter subscription aren't on Windows yet.
 
 ## Features
 

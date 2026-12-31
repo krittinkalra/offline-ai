@@ -9,6 +9,7 @@ on:
       - 'lib/**'
       - 'windows/**'
       - 'pubspec.*'
+      - 'scripts/build_windows.ps1'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
 
@@ -18,28 +19,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Same tag as scripts/build_llama_framework.sh; llama_ffi_bindings.dart
-      # mirrors its llama.h.
-      - name: Get llama.cpp
-        run: git clone --depth 1 --branch b7358 https://github.com/ggml-org/llama.cpp.git llama.cpp
-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.1
           channel: stable
           cache: true
 
-      - run: flutter pub get
-      - run: flutter build windows --release
-
-      - name: Zip the app
-        shell: pwsh
-        run: |
-          $version = (Select-String -Path pubspec.yaml -Pattern '^version: (\S+)').Matches[0].Groups[1].Value -replace '\+.*',''
-          "VERSION=$version" >> $env:GITHUB_ENV
-          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "OfflineAI-$version-windows-x64.zip"
+      # Gets llama.cpp, builds, and zips the app as OfflineAI-<version>-windows-x64.zip.
+      - run: powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OfflineAI-${{ env.VERSION }}-windows-x64
-          path: OfflineAI-${{ env.VERSION }}-windows-x64.zip
+          name: OfflineAI-windows-x64
+          path: OfflineAI-*-windows-x64.zip

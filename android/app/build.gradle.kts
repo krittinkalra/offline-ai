@@ -21,8 +21,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = 10
-        versionName = "3.1"
+        versionCode = 11
+        versionName = "3.2"
 
         ndk {
             // Exclude armeabi-v7a: current llama.cpp Android build path
