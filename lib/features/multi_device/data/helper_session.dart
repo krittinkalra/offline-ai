@@ -173,6 +173,8 @@ class HelperLink {
     );
     try {
       remote.setOption(SocketOption.tcpNoDelay, true);
+      // Write errors land on done; reads already report a dropped helper.
+      remote.done.ignore();
       return remote;
     } catch (_) {
       remote.destroy();
@@ -182,6 +184,7 @@ class HelperLink {
 
   Future<void> _onLocal(Socket local) async {
     local.setOption(SocketOption.tcpNoDelay, true);
+    local.done.ignore();
     _sockets.add(local);
     Socket? remote;
     var localClosed = false;

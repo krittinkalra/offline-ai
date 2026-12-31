@@ -144,6 +144,9 @@ class ShareService extends ChangeNotifier {
       return;
     }
     main.setOption(SocketOption.tcpNoDelay, true);
+    // A write to a socket the other side has reset fails here, not where it
+    // was written; reads already report the dropped connection.
+    main.done.ignore();
     _connections.add(main);
     Socket? rpc;
     try {
@@ -156,6 +159,7 @@ class ShareService extends ChangeNotifier {
       }
       rpc = await Socket.connect(InternetAddress.loopbackIPv4, _rpcPort!);
       rpc.setOption(SocketOption.tcpNoDelay, true);
+      rpc.done.ignore();
       connectedTo = main.remoteAddress.address;
       notifyListeners();
       await Future.any([rpc.addStream(reader.rest()), main.addStream(rpc)]);
